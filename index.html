@@ -1,14 +1,33 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PromptForge — Build better AI prompts</title>
-<meta name="description" content="PromptForge helps developers and teams build, test, version and share better AI prompts.">
-<style>body{font-family:system-ui,sans-serif;margin:0;color:#111827;background:#f8fafc}main{max-width:880px;margin:0 auto;padding:72px 24px}h1{font-size:52px}p{font-size:20px;line-height:1.6;color:#374151}.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:24px;margin-top:28px}a{color:#2563eb}</style></head>
-<body><main><h1>PromptForge</h1>
-<p>Build, test, version and share better AI prompts — for developers and teams shipping LLM features.</p>
-<div class="card"><h2>What we do</h2>
-<p>PromptForge is a prompt engineering workspace: draft prompts, run side-by-side evaluations across models, track versions, and share reusable prompt templates with your team.</p>
-<h2>Contact</h2>
-<p>Email: <a href="mailto:hello@promptforge.is-a.dev">hello@promptforge.is-a.dev</a></p>
-<p>GitHub: <a href="https://github.com/wangf271-cloud/promptforge">github.com/wangf271-cloud/promptforge</a></p>
-</div></main></body></html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptForge — Open-source prompt builder</title>
+<meta name="description" content="PromptForge is a free, open-source, non-commercial prompt builder for developers. Draft, structure and copy better AI prompts in your browser.">
+<style>body{font-family:system-ui,sans-serif;margin:0;color:#111827;background:#f8fafc}main{max-width:920px;margin:0 auto;padding:48px 24px}h1{font-size:48px;margin:0}p{line-height:1.6;color:#374151}.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:24px;margin-top:24px}label{display:block;font-weight:600;margin:16px 0 6px}input,textarea,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d1d5db;border-radius:8px;font:inherit}textarea{min-height:90px}button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:10px 18px;margin:16px 8px 0 0;cursor:pointer}pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:18px;border-radius:12px;min-height:120px}a{color:#2563eb}</style></head>
+<body><main>
+<h1>PromptForge</h1>
+<p>A free, open-source, non-commercial prompt builder for developers. Structure a prompt with a role, task, context, constraints and output format — everything runs locally in your browser, no account and no tracking.</p>
+<div class="card"><h2>Prompt builder</h2>
+<label for="tpl">Template</label><select id="tpl"><option value="">Custom</option><option value="code">Code review</option><option value="bug">Bug report analysis</option><option value="docs">Documentation writer</option></select>
+<label for="role">Role</label><input id="role" placeholder="e.g. a senior software engineer">
+<label for="task">Task</label><textarea id="task" placeholder="What should the model do?"></textarea>
+<label for="ctx">Context</label><textarea id="ctx" placeholder="Background, code, data or audience"></textarea>
+<label for="cons">Constraints</label><textarea id="cons" placeholder="e.g. Be concise. Cite sources. Do not invent APIs."></textarea>
+<label for="fmt">Output format</label><input id="fmt" placeholder="e.g. A markdown table with columns: Issue, Severity, Fix">
+<button id="build">Build prompt</button><button id="copy">Copy prompt</button><button id="save">Save version locally</button>
+<p id="meta"></p><pre id="out">Your structured prompt will appear here.</pre>
+<h3>Saved versions (this browser only)</h3><ul id="versions"></ul></div>
+<div class="card"><h2>About</h2><p>PromptForge is a personal open-source software project for learning prompt engineering: drafting prompts, comparing versions and sharing reusable templates. It is not a commercial service and generates no revenue.</p>
+<p>Source code: <a href="https://github.com/wangf271-cloud/promptforge">github.com/wangf271-cloud/promptforge</a></p>
+<p>Contact: <a href="mailto:hello@promptforge.is-a.dev">hello@promptforge.is-a.dev</a></p></div>
+</main><script>
+const $=id=>document.getElementById(id);
+const templates={code:{role:'a senior software engineer doing a code review',task:'Review the following code for bugs, security issues and readability problems.',fmt:'A markdown table: Issue | Severity | Suggested fix'},bug:{role:'a debugging assistant',task:'Analyze this bug report, list likely root causes and the smallest next debugging step for each.',fmt:'A numbered list grouped by likelihood'},docs:{role:'a technical writer',task:'Write clear documentation for the feature described below.',fmt:'Markdown with Overview, Usage and Examples sections'}};
+$('tpl').onchange=()=>{const t=templates[$('tpl').value];if(!t)return;$('role').value=t.role;$('task').value=t.task;$('fmt').value=t.fmt;};
+function build(){const parts=[];if($('role').value)parts.push('You are '+$('role').value+'.');if($('task').value)parts.push('Task: '+$('task').value);if($('ctx').value)parts.push('Context:\n'+$('ctx').value);if($('cons').value)parts.push('Constraints:\n'+$('cons').value);if($('fmt').value)parts.push('Output format: '+$('fmt').value);const text=parts.join('\n\n')||'Fill in the fields above, then build your prompt.';$('out').textContent=text;$('meta').textContent=text.length+' characters, about '+Math.ceil(text.length/4)+' tokens.';return text;}
+$('build').onclick=build;
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(build());$('meta').textContent='Copied to clipboard.';};
+function render(){const v=JSON.parse(localStorage.getItem('promptforge-versions')||'[]');$('versions').innerHTML=v.map((x,i)=>'<li>Version '+(i+1)+' — '+x.slice(0,80).replace(/</g,'&lt;')+'…</li>').join('')||'<li>No saved versions yet.</li>';}
+$('save').onclick=()=>{const v=JSON.parse(localStorage.getItem('promptforge-versions')||'[]');v.push(build());localStorage.setItem('promptforge-versions',JSON.stringify(v));render();};
+render();
+</script></body></html>
