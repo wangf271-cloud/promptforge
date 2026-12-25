@@ -1,0 +1,1 @@
+{"constraints":"Separate confirmed facts from guesses. Do not propose a fix before identifying a cause.","context":"{{bug_report}}","name":"Bug report analysis","output_format":"A numbered list grouped by likelihood","role":"a debugging assistant","task":"Analyze this {{component}} bug report, list likely root causes, and give the smallest next debugging step for each."}

@@ -1,33 +1,59 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PromptForge — Open-source prompt builder</title>
-<meta name="description" content="PromptForge is a free, open-source, non-commercial prompt builder for developers. Draft, structure and copy better AI prompts in your browser.">
-<style>body{font-family:system-ui,sans-serif;margin:0;color:#111827;background:#f8fafc}main{max-width:920px;margin:0 auto;padding:48px 24px}h1{font-size:48px;margin:0}p{line-height:1.6;color:#374151}.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:24px;margin-top:24px}label{display:block;font-weight:600;margin:16px 0 6px}input,textarea,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d1d5db;border-radius:8px;font:inherit}textarea{min-height:90px}button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:10px 18px;margin:16px 8px 0 0;cursor:pointer}pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:18px;border-radius:12px;min-height:120px}a{color:#2563eb}</style></head>
+<title>PromptForge — open-source developer tool for prompt engineering</title>
+<meta name="description" content="PromptForge is a free, open-source developer tool for prompt engineering: structured prompt templates with {{variables}}, JSON import/export, local versioning, and export as JavaScript or Python string literals. Runs entirely in your browser.">
+<style>body{font-family:system-ui,sans-serif;margin:0;color:#111827;background:#f8fafc}main{max-width:920px;margin:0 auto;padding:48px 24px}h1{font-size:48px;margin:0 0 8px}.tagline{font-size:20px;color:#1f2937}p{line-height:1.6;color:#374151}.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:24px;margin-top:24px}label{display:block;font-weight:600;margin:16px 0 6px}input,textarea,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d1d5db;border-radius:8px;font:inherit}textarea{min-height:90px}button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:10px 18px;margin:16px 8px 0 0;cursor:pointer}button.secondary{background:#e5e7eb;color:#111827}pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:18px;border-radius:12px;min-height:120px}a{color:#2563eb}code{background:#eef2ff;padding:1px 6px;border-radius:6px;font-size:.92em}ul.features li{margin:6px 0;line-height:1.55;color:#374151}.vars input{margin-top:6px}</style></head>
 <body><main>
 <h1>PromptForge</h1>
-<p>A free, open-source, non-commercial prompt builder for developers. Structure a prompt with a role, task, context, constraints and output format — everything runs locally in your browser, no account and no tracking.</p>
+<p class="tagline"><strong>An open-source developer tool for prompt engineering.</strong></p>
+<p>Draft, template, version and export structured LLM prompts — role, task, context, constraints and output format — with <code>{{variable}}</code> placeholders, JSON template import/export, and one-click export as a JavaScript or Python string literal ready to paste into code. Everything runs locally in your browser: no account, no backend, no tracking, no build step.</p>
+<ul class="features">
+<li><strong>Structured fields</strong> instead of one free-text blob, so prompts stay reviewable in diffs.</li>
+<li><strong><code>{{variables}}</code></strong> are detected automatically and get fill-in inputs.</li>
+<li><strong>JSON template format</strong> — keep templates in your own repo, next to the code that uses them. Spec: <a href="https://github.com/wangf271-cloud/promptforge/blob/main/docs/template-format.md">docs/template-format.md</a>, samples in <a href="https://github.com/wangf271-cloud/promptforge/tree/main/examples">examples/</a>.</li>
+<li><strong>Export as code</strong> — copy the built prompt as a JS template literal or Python string, correctly escaped.</li>
+<li><strong>Local versioning</strong> in <code>localStorage</code> while you tune, plus a rough token estimate.</li>
+</ul>
+<p>Source code: <a href="https://github.com/wangf271-cloud/promptforge">github.com/wangf271-cloud/promptforge</a> · Run locally with <code>python3 -m http.server</code> or just open <code>index.html</code> — zero dependencies.</p>
+
 <div class="card"><h2>Prompt builder</h2>
-<label for="tpl">Template</label><select id="tpl"><option value="">Custom</option><option value="code">Code review</option><option value="bug">Bug report analysis</option><option value="docs">Documentation writer</option></select>
+<label for="tpl">Starter template</label><select id="tpl"><option value="">Custom</option><option value="code">Code review</option><option value="bug">Bug report analysis</option><option value="docs">Documentation writer</option></select>
 <label for="role">Role</label><input id="role" placeholder="e.g. a senior software engineer">
-<label for="task">Task</label><textarea id="task" placeholder="What should the model do?"></textarea>
+<label for="task">Task</label><textarea id="task" placeholder="What should the model do? Use {{variables}} for fill-in parts."></textarea>
 <label for="ctx">Context</label><textarea id="ctx" placeholder="Background, code, data or audience"></textarea>
 <label for="cons">Constraints</label><textarea id="cons" placeholder="e.g. Be concise. Cite sources. Do not invent APIs."></textarea>
 <label for="fmt">Output format</label><input id="fmt" placeholder="e.g. A markdown table with columns: Issue, Severity, Fix">
-<button id="build">Build prompt</button><button id="copy">Copy prompt</button><button id="save">Save version locally</button>
+<div id="vars" class="vars"></div>
+<button id="build">Build prompt</button><button id="copy" class="secondary">Copy prompt</button><button id="copyjs" class="secondary">Copy as JS</button><button id="copy-py" class="secondary">Copy as Python</button><button id="save" class="secondary">Save version locally</button>
 <p id="meta"></p><pre id="out">Your structured prompt will appear here.</pre>
+<h3>Template JSON</h3>
+<button id="export" class="secondary">Export template JSON</button><button id="import" class="secondary">Import template JSON</button>
+<textarea id="json" placeholder='{"name":"Code review","role":"...","task":"Review this {{language}} code","context":"","constraints":"","output_format":""}'></textarea>
 <h3>Saved versions (this browser only)</h3><ul id="versions"></ul></div>
-<div class="card"><h2>About</h2><p>PromptForge is a personal open-source software project for learning prompt engineering: drafting prompts, comparing versions and sharing reusable templates. It is not a commercial service and generates no revenue.</p>
-<p>Source code: <a href="https://github.com/wangf271-cloud/promptforge">github.com/wangf271-cloud/promptforge</a></p>
+
+<div class="card"><h2>About this project</h2>
+<p>PromptForge is a personal open-source software project. Prompts embedded in codebases rot quickly when edited as unstructured strings; PromptForge treats a prompt like a small piece of software — named fields, explicit variables, a serializable JSON template format, and version history — so prompt changes can be reviewed, shared and reused like code.</p>
+<p>Source code and documentation: <a href="https://github.com/wangf271-cloud/promptforge">github.com/wangf271-cloud/promptforge</a></p>
 <p>Contact: <a href="mailto:hello@promptforge.is-a.dev">hello@promptforge.is-a.dev</a></p></div>
 </main><script>
 const $=id=>document.getElementById(id);
-const templates={code:{role:'a senior software engineer doing a code review',task:'Review the following code for bugs, security issues and readability problems.',fmt:'A markdown table: Issue | Severity | Suggested fix'},bug:{role:'a debugging assistant',task:'Analyze this bug report, list likely root causes and the smallest next debugging step for each.',fmt:'A numbered list grouped by likelihood'},docs:{role:'a technical writer',task:'Write clear documentation for the feature described below.',fmt:'Markdown with Overview, Usage and Examples sections'}};
-$('tpl').onchange=()=>{const t=templates[$('tpl').value];if(!t)return;$('role').value=t.role;$('task').value=t.task;$('fmt').value=t.fmt;};
-function build(){const parts=[];if($('role').value)parts.push('You are '+$('role').value+'.');if($('task').value)parts.push('Task: '+$('task').value);if($('ctx').value)parts.push('Context:\n'+$('ctx').value);if($('cons').value)parts.push('Constraints:\n'+$('cons').value);if($('fmt').value)parts.push('Output format: '+$('fmt').value);const text=parts.join('\n\n')||'Fill in the fields above, then build your prompt.';$('out').textContent=text;$('meta').textContent=text.length+' characters, about '+Math.ceil(text.length/4)+' tokens.';return text;}
+const FIELDS=['role','task','ctx','cons','fmt'];
+const templates={code:{role:'a senior software engineer doing a code review',task:'Review the following {{language}} code for bugs, security issues and readability problems.',ctx:'{{code}}',cons:'Be specific and cite line numbers. Do not invent APIs.',fmt:'A markdown table: Issue | Severity | Suggested fix'},bug:{role:'a debugging assistant',task:'Analyze this {{component}} bug report, list likely root causes, and give the smallest next debugging step for each.',ctx:'{{bug_report}}',cons:'Separate confirmed facts from guesses.',fmt:'A numbered list grouped by likelihood'},docs:{role:'a technical writer',task:'Write clear documentation for {{feature}} aimed at {{audience}}.',ctx:'{{feature_notes}}',cons:'Use plain language. Include one runnable example.',fmt:'Markdown with Overview, Usage and Examples sections'}};
+$('tpl').onchange=()=>{const t=templates[$('tpl').value];if(!t)return;FIELDS.forEach(f=>$(f).value=t[f]||'');renderVars();};
+function detectVars(){const found=[];FIELDS.forEach(f=>{for(const m of $(f).value.matchAll(/\{\{([A-Za-z0-9_]+)\}\}/g)){if(!found.includes(m[1]))found.push(m[1]);}});return found;}
+function renderVars(){const vars=detectVars();const box=$('vars');const old={};box.querySelectorAll('input').forEach(i=>old[i.dataset.var]=i.value);box.innerHTML=vars.length?'<h3>Variables</h3>':'';vars.forEach(v=>{const l=document.createElement('label');l.textContent='{{'+v+'}}';const i=document.createElement('input');i.dataset.var=v;i.value=old[v]||'';i.placeholder='Value for '+v;l.appendChild(i);box.appendChild(l);});}
+FIELDS.forEach(f=>$(f).addEventListener('input',renderVars));
+function fill(text){const vals={};document.querySelectorAll('#vars input').forEach(i=>{if(i.value)vals[i.dataset.var]=i.value;});return text.replace(/\{\{([A-Za-z0-9_]+)\}\}/g,(m,v)=>vals[v]!==undefined?vals[v]:m);}
+function build(){const parts=[];const v=f=>fill($(f).value.trim());if(v('role'))parts.push('You are '+v('role')+'.');if(v('task'))parts.push('Task: '+v('task'));if(v('ctx'))parts.push('Context:\n'+v('ctx'));if(v('cons'))parts.push('Constraints:\n'+v('cons'));if(v('fmt'))parts.push('Output format: '+v('fmt'));const text=parts.join('\n\n')||'Fill in the fields above, then build your prompt.';$('out').textContent=text;$('meta').textContent=text.length+' characters, about '+Math.ceil(text.length/4)+' tokens.';return text;}
 $('build').onclick=build;
-$('copy').onclick=async()=>{await navigator.clipboard.writeText(build());$('meta').textContent='Copied to clipboard.';};
+async function copyText(t,msg){await navigator.clipboard.writeText(t);$('meta').textContent=msg;}
+$('copy').onclick=()=>copyText(build(),'Copied prompt to clipboard.');
+$('copyjs').onclick=()=>copyText('const prompt = `'+build().replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$\{/g,'\\${')+'`;','Copied as JavaScript template literal.');
+$('copy-py').onclick=()=>copyText('prompt = '+JSON.stringify(build()),'Copied as Python string.');
+$('export').onclick=()=>{const t={name:'My template',role:$('role').value,task:$('task').value,context:$('ctx').value,constraints:$('cons').value,output_format:$('fmt').value};$('json').value=JSON.stringify(t,null,2);$('meta').textContent='Template JSON exported below.';};
+$('import').onclick=()=>{try{const t=JSON.parse($('json').value);$('role').value=t.role||'';$('task').value=t.task||'';$('ctx').value=t.context||'';$('cons').value=t.constraints||'';$('fmt').value=t.output_format||'';renderVars();build();$('meta').textContent='Template imported.';}catch(e){$('meta').textContent='Invalid JSON: '+e.message;}};
 function render(){const v=JSON.parse(localStorage.getItem('promptforge-versions')||'[]');$('versions').innerHTML=v.map((x,i)=>'<li>Version '+(i+1)+' — '+x.slice(0,80).replace(/</g,'&lt;')+'…</li>').join('')||'<li>No saved versions yet.</li>';}
 $('save').onclick=()=>{const v=JSON.parse(localStorage.getItem('promptforge-versions')||'[]');v.push(build());localStorage.setItem('promptforge-versions',JSON.stringify(v));render();};
-render();
+renderVars();render();
 </script></body></html>
